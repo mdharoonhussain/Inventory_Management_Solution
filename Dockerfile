@@ -1,20 +1,17 @@
----
+FROM openjdk:21-jdk-slim
 
-## 📄 Dockerfile.template
-```dockerfile
-# TODO: Use Java 17 base image
-FROM __________
+RUN groupadd -r appuser && useradd -r -g appuser appuser
 
-# TODO: Set working directory
-WORKDIR __________
+WORKDIR /app
 
-# TODO: Copy the JAR file from Maven target directory
-# Hint: The JAR file is created in target/ directory with name simple-inventory-1.0.0.jar
-COPY __________ __________
 
-# TODO: Expose port (optional for CLI application)
-# EXPOSE ____
+COPY target/simple-inventory-1.0.0.jar app.jar
 
-# TODO: Run the application
-# Hint: Use java -jar command to run the JAR file
-CMD ["__________", "__________", "__________"]
+RUN chown appuser:appuser app.jar
+USER appu
+ser
+
+EXPOSE 8080
+
+
+CMD ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

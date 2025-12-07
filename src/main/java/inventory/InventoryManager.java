@@ -2,111 +2,127 @@ package inventory;
 
 import java.util.*;
 
-/**
- * Main business logic class that manages inventory operations.
- * TODO: Implement inventory management using Factory and Strategy patterns.
- *
- * Requirements:
- * - Use ProductFactory for creating products
- * - Use DiscountCalculator for sales with discounts
- * - Maintain product collection
- * - Provide inventory operations and statistics
- */
 public class InventoryManager {
 
-    // TODO: Declare collection to store products
-    // private Map<String, Product> products;
+    // Store products by ID
+    private Map<String, Product> products;
 
-    /**
-     * TODO: Implement constructor
-     */
+    // Constructor
     public InventoryManager() {
-        // TODO: Initialize the products collection
+        this.products = new HashMap<>();
     }
 
-    /**
-     * TODO: Add product to inventory using Factory pattern
-     * @param id - product identifier
-     * @param name - product name
-     * @param type - product type
-     * @param price - product price
-     * @param quantity - initial quantity
-     */
+    // Add a product using the Factory pattern
     public void addProduct(String id, String name, String type, double price, int quantity) {
-        // TODO: Implement product addition
-        // Use ProductFactory.createProduct()
-        // Handle exceptions and display appropriate messages
-        // Add product to collection if successful
+        try {
+            Product product = ProductFactory.createProduct(id, name, type, price, quantity);
+            products.put(id, product);
+            System.out.println("Product added successfully: " + product);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error adding product: " + e.getMessage());
+        }
     }
 
-    /**
-     * TODO: Sell product with discount using Strategy pattern
-     * @param id - product identifier
-     * @param quantity - quantity to sell
-     * @param discountType - type of discount to apply
-     */
+    // Sell a product with discount using Strategy pattern
     public void sellProduct(String id, int quantity, String discountType) {
-        // TODO: Implement sales logic
-        // 1. Find product by ID
-        // 2. Validate stock availability
-        // 3. Calculate discount using DiscountCalculator
-        // 4. Calculate total price and final price
-        // 5. Update product quantity
-        // 6. Display sale information
+        Product product = products.get(id);
+
+        if (product == null) {
+            System.out.println("Product not found: " + id);
+            return;
+        }
+
+        if (!product.isInStock() || product.getQuantity() < quantity) {
+            System.out.println("Insufficient stock for product: " + id);
+            return;
+        }
+
+        // Calculate discount
+        DiscountCalculator.DiscountResult discount =
+                DiscountCalculator.calculateDiscount(product, quantity, discountType);
+
+        // Calculate prices
+        double originalTotal = product.getPrice() * quantity;
+        double finalTotal = originalTotal - discount.getDiscountAmount();
+
+        // Update inventory
+        product.sell(quantity);
+
+        // Display sale summary
+        System.out.println("\nSale completed:");
+        System.out.println("Product: " + product.getName());
+        System.out.println("Quantity: " + quantity);
+        System.out.printf("Original Price: $%.2f%n", originalTotal);
+        System.out.printf("Discount: $%.2f (%s)%n", discount.getDiscountAmount(), discount.getDescription());
+        System.out.printf("Final Price: $%.2f%n", finalTotal);
     }
 
-    /**
-     * TODO: Add stock to existing product
-     * @param id - product identifier
-     * @param quantity - quantity to add
-     */
+    // Add stock to an existing product
     public void addStock(String id, int quantity) {
-        // TODO: Implement stock addition
-        // Find product and add stock
-        // Display confirmation message
+        Product product = products.get(id);
+
+        if (product == null) {
+            System.out.println("Product not found: " + id);
+            return;
+        }
+
+        product.addStock(quantity);
+        System.out.println("Stock updated. New quantity: " + product.getQuantity());
     }
 
-    /**
-     * TODO: Display all products in inventory
-     */
+    // Display all products in inventory
     public void viewInventory() {
-        // TODO: Implement inventory display
-        // Check if inventory is empty
-        // Display all products with formatting
+        if (products.isEmpty()) {
+            System.out.println("Inventory is empty.");
+            return;
+        }
+
+        System.out.println("\nCurrent Inventory:");
+        for (Product p : products.values()) {
+            System.out.println(p);
+        }
     }
 
-    /**
-     * TODO: Calculate total inventory value
-     * @return total value of all products
-     */
+    // Calculate total value of inventory
     public double getInventoryValue() {
-        // TODO: Calculate total value
-        // Iterate through products and sum (price * quantity)
-        return 0.0; // Placeholder
+        double total = 0.0;
+
+        for (Product p : products.values()) {
+            total += p.getPrice() * p.getQuantity();
+        }
+
+        return total;
     }
 
-    /**
-     * TODO: Get products with low stock
-     * @param threshold - minimum stock level
-     * @return list of products below threshold
-     */
+    // Return list of products with low stock
     public List<Product> getLowStockProducts(int threshold) {
-        // TODO: Implement low stock detection
-        // Filter products with quantity <= threshold
-        return new ArrayList<>(); // Placeholder
+        List<Product> lowStock = new ArrayList<>();
+
+        for (Product p : products.values()) {
+            if (p.getQuantity() <= threshold) {
+                lowStock.add(p);
+            }
+        }
+
+        return lowStock;
     }
 
-    /**
-     * TODO: Display inventory statistics
-     */
+    // View statistics summary
     public void viewStatistics() {
-        // TODO: Implement statistics display
-        // Show total products count
-        // Show total inventory value
-        // Show low stock alerts (threshold = 5)
-    }
+        System.out.println("\nInventory Statistics:");
 
-    // TODO: Optional helper methods
-    // private boolean productExists(String id) { }
-    // private void displaySalesSummary(Product product, int quantity, double originalPrice, double finalPrice, String discountInfo) { }
+        System.out.println("Total Products: " + products.size());
+        System.out.printf("Total Inventory Value: $%.2f%n", getInventoryValue());
+
+        List<Product> lowStock = getLowStockProducts(5);
+        System.out.println("Low Stock Products (<=5):");
+
+        if (lowStock.isEmpty()) {
+            System.out.println("None");
+        } else {
+            for (Product p : lowStock) {
+                System.out.println(p.getName() + " (Qty: " + p.getQuantity() + ")");
+            }
+        }
+    }
 }

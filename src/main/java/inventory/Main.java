@@ -2,121 +2,162 @@ package inventory;
 
 import java.util.Scanner;
 
-/**
- * Main class providing command-line interface for the inventory system.
- * TODO: Implement a complete menu-driven CLI application.
- *
- * Requirements:
- * - Menu with 6 options: Add, View, Sell, Stock, Statistics, Exit
- * - Input validation and error handling
- * - Sample data for testing
- * - User-friendly interface
- */
 public class Main {
 
-    // TODO: Declare class-level variables
-    // private static InventoryManager manager;
-    // private static Scanner scanner;
+    private static InventoryManager manager;
+    private static Scanner scanner;
 
-    /**
-     * TODO: Implement main method
-     */
     public static void main(String[] args) {
-        // TODO: Initialize manager and scanner
-        // Load sample data
-        // Start main application loop
+
+        manager = new InventoryManager();
+        scanner = new Scanner(System.in);
 
         System.out.println("Welcome to Inventory Management System!");
-        // loadSampleData();
 
-        // TODO: Implement main loop
-        // while (true) {
-        //     showMenu();
-        //     int choice = getChoice();
-        //     handleChoice(choice);
-        // }
+        loadSampleData(); // Optional sample data
+
+        boolean running = true;
+
+        while (running) {
+            showMenu();
+            int choice = getChoice();
+
+            switch (choice) {
+                case 1:
+                    addProduct();
+                    break;
+                case 2:
+                    manager.viewInventory();
+                    break;
+                case 3:
+                    sellProduct();
+                    break;
+                case 4:
+                    addStock();
+                    break;
+                case 5:
+                    manager.viewStatistics();
+                    break;
+                case 6:
+                    System.out.println("Exiting application. Goodbye!");
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        }
+
+        scanner.close();
     }
 
     /**
-     * TODO: Load sample data for testing
+     * Load sample data for quick testing
      */
     private static void loadSampleData() {
-        // TODO: Add sample products for testing
-        // Example: Books and Electronics with different prices
-        // manager.addProduct("B001", "Java Programming", "BOOK", 29.99, 10);
-        // manager.addProduct("B002", "Design Patterns", "BOOK", 35.50, 8);
-        // manager.addProduct("E001", "Laptop", "ELECTRONICS", 999.99, 5);
-        // manager.addProduct("E002", "Mouse", "ELECTRONICS", 25.99, 15);
+        manager.addProduct("B001", "Java Programming", "BOOK", 29.99, 10);
+        manager.addProduct("B002", "Design Patterns", "BOOK", 35.50, 8);
+        manager.addProduct("E001", "Laptop", "ELECTRONICS", 999.99, 5);
+        manager.addProduct("E002", "Mouse", "ELECTRONICS", 25.99, 15);
+
+        System.out.println("Sample data loaded.\n");
     }
 
     /**
-     * TODO: Display main menu options
+     * Show Menu Options
      */
     private static void showMenu() {
-        // TODO: Display formatted menu
-        // 1. Add Product
-        // 2. View Inventory
-        // 3. Sell Product
-        // 4. Add Stock
-        // 5. View Statistics
-        // 6. Exit
+        System.out.println("\n=== MAIN MENU ===");
+        System.out.println("1. Add Product");
+        System.out.println("2. View Inventory");
+        System.out.println("3. Sell Product");
+        System.out.println("4. Add Stock");
+        System.out.println("5. View Statistics");
+        System.out.println("6. Exit");
+        System.out.print("Enter choice: ");
     }
 
     /**
-     * TODO: Get user choice with input validation
-     * @return user's menu choice
+     * Get user choice with validation
      */
     private static int getChoice() {
-        // TODO: Implement input validation
-        // Handle invalid input gracefully
-        // Return valid choice between 1-6
-        return 0; // Placeholder
+        try {
+            return Integer.parseInt(scanner.nextLine());
+        } catch (Exception e) {
+            System.out.println("Invalid input. Please enter a number.");
+            return 0;
+        }
     }
 
     /**
-     * TODO: Handle user menu choice
-     * @param choice - user's selected option
-     */
-    private static void handleChoice(int choice) {
-        // TODO: Implement switch statement for menu options
-        // case 1: addProduct(); break;
-        // case 2: manager.viewInventory(); break;
-        // case 3: sellProduct(); break;
-        // case 4: addStock(); break;
-        // case 5: manager.viewStatistics(); break;
-        // case 6: exit application
-        // default: invalid choice message
-    }
-
-    /**
-     * TODO: Handle adding new product
+     * Add a new product
      */
     private static void addProduct() {
-        // TODO: Get product details from user input
-        // Prompt for: id, name, type, price, quantity
-        // Call manager.addProduct() with inputs
+        System.out.print("Enter Product ID: ");
+        String id = scanner.nextLine();
+
+        System.out.print("Enter Product Name: ");
+        String name = scanner.nextLine();
+
+        System.out.print("Enter Product Type (BOOK/ELECTRONICS): ");
+        String type = scanner.nextLine();
+
+        System.out.print("Enter Price: ");
+        double price = getDoubleInput();
+
+        System.out.print("Enter Quantity: ");
+        int quantity = getIntInput();
+
+        manager.addProduct(id, name, type, price, quantity);
     }
 
     /**
-     * TODO: Handle selling product
+     * Sell a product
      */
     private static void sellProduct() {
-        // TODO: Get sale details from user input
-        // Prompt for: product ID, quantity, discount type
-        // Call manager.sellProduct() with inputs
+        System.out.print("Enter Product ID: ");
+        String id = scanner.nextLine();
+
+        System.out.print("Enter Quantity to Sell: ");
+        int quantity = getIntInput();
+
+        System.out.print("Enter Discount Type (STUDENT/BULK/NONE): ");
+        String discountType = scanner.nextLine();
+
+        manager.sellProduct(id, quantity, discountType);
     }
 
     /**
-     * TODO: Handle adding stock
+     * Add stock to a product
      */
     private static void addStock() {
-        // TODO: Get stock details from user input
-        // Prompt for: product ID, quantity to add
-        // Call manager.addStock() with inputs
+        System.out.print("Enter Product ID: ");
+        String id = scanner.nextLine();
+
+        System.out.print("Enter Quantity to Add: ");
+        int quantity = getIntInput();
+
+        manager.addStock(id, quantity);
     }
 
-    // TODO: Add helper methods for input validation
-    // private static String getStringInput(String prompt) { }
-    // private static int getIntInput(String prompt) { }
-    // private static double getDoubleInput(String prompt) { }
+    // Helper method for integer input
+    private static int getIntInput() {
+        while (true) {
+            try {
+                return Integer.parseInt(scanner.nextLine());
+            } catch (Exception e) {
+                System.out.print("Invalid number. Try again: ");
+            }
+        }
+    }
+
+    // Helper method for double input
+    private static double getDoubleInput() {
+        while (true) {
+            try {
+                return Double.parseDouble(scanner.nextLine());
+            } catch (Exception e) {
+                System.out.print("Invalid number. Try again: ");
+            }
+        }
+    }
 }
